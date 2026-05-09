@@ -1,75 +1,108 @@
-import 'dart:convert' as convert;
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import '../constants/server.dart';
 import '../models/event_model.dart';
-import '../utils/get_storage.dart';
-import 'auth_controller.dart';
+import 'api_service.dart';
 
-class EventController {
-  Future<List<EventModel>> getEvents({String? search}) async {
+class EventController with ChangeNotifier {
+  List<EventModel> _events = [];
+  List<EventModel> get events => _events;
+  
+  bool _isLoading = false;
+  bool get isLoading => _isLoading;
+  
+  String _error = '';
+  String get error => _error;
+
+  int _totalCount = 0;
+  int get totalCount => _totalCount;
+
+  Future<void> fetchEvents({String? search, bool isRefresh = false}) async {
+    if (isRefresh) {
+      _events = [];
+    }
+    
+    _isLoading = true;
+    _error = '';
+    notifyListeners();
+    
     try {
-      String url = "${ServerKey.serverUrl}/events";
-      if (search != null && search.isNotEmpty) {
-        url += "?search=$search";
-      }
-      
-      final response = await http.get(
-        Uri.parse(url),
-        headers: AuthController.headers,
-      );
+      final queryParams = {
+        if (search != null && search.isNotEmpty) 'search': search,
+        'skip': _events.length.toString(),
+        'limit': '10',
+      };
 
-      if (response.statusCode == 200) {
-        List<dynamic> data = convert.jsonDecode(convert.utf8.decode(response.bodyBytes));
-        return data.map((e) => EventModel.fromJson(e)).toList();
-      } else {
-        return [];
-      }
+      final response = await ApiService.get('/events', queryParams: queryParams);
+      final data = ApiService.handleResponse(response);
+      
+      _events.addAll((data['data'] as List).map((e) => EventModel.fromJson(e)).toList());
+      _totalCount = data['totalCount'] as int;
     } catch (e) {
-      debugPrint("Error fetching events: $e");
-      return [];
+      _error = e.toString().replaceAll('Exception: ', '');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 
   Future<EventModel?> getEventDetails(String id) async {
     try {
-      final response = await http.get(
-        Uri.parse("${ServerKey.serverUrl}/events/$id"),
-        headers: AuthController.headers,
-      );
-
-      if (response.statusCode == 200) {
-        return EventModel.fromJson(AuthController.decodeResponse(response));
-      } else {
-        return null;
-      }
+      final response = await ApiService.get('/events/$id');
+      final data = ApiService.handleResponse(response);
+      return EventModel.fromJson(data);
     } catch (e) {
-      debugPrint("Error fetching event details: $e");
+      _error = e.toString().replaceAll('Exception: ', '');
       return null;
     }
   }
 
-  Future<bool> registerToEvent(BuildContext context, String eventId, Map<String, dynamic> userData) async {
+  Future<bool> createEvent(Map<String, dynamic> eventData) async {
+    _isLoading = true;
+    _error = '';
+    notifyListeners();
     try {
-      final response = await http.post(
-        Uri.parse("${ServerKey.serverUrl}/events/$eventId/register"),
-        headers: AuthController.headers,
-        body: convert.jsonEncode(userData),
-      );
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        var data = AuthController.decodeResponse(response);
-        if (data.containsKey('token')) {
-          DataStorage().saveToken(data['token']);
-        }
-        return true;
-      } else {
-        AuthController.handleErrors(context, response);
-        return false;
-      }
+      final response = await ApiService.post('/events', eventData);
+      ApiService.handleResponse(response);
+      return true;
     } catch (e) {
-      debugPrint("Error registering to event: $e");
+      _error = e.toString().replaceAll('Exception: ', '');
       return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> updateEvent(String id, Map<String, dynamic> eventData) async {
+    _isLoading = true;
+    _error = '';
+    notifyListeners();
+    try {
+      final response = await ApiService.put('/events/$id', eventData);
+      ApiService.handleResponse(response);
+      return true;
+    } catch (e) {
+      _error = e.toString().replaceAll('Exception: ', '');
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteEvent(String id) async {
+    _isLoading = true;
+    _error = '';
+    notifyListeners();
+    try {
+      final response = await ApiService.delete('/events/$id');
+      ApiService.handleResponse(response);
+      return true;
+    } catch (e) {
+      _error = e.toString().replaceAll('Exception: ', '');
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
     }
   }
 }

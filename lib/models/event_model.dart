@@ -6,6 +6,7 @@ class EventModel {
   final String location;
   final int capacity;
   final DateTime createdAt;
+  final DateTime updatedAt;
   final int registrationsCount;
 
   EventModel({
@@ -16,6 +17,7 @@ class EventModel {
     required this.location,
     required this.capacity,
     required this.createdAt,
+    required this.updatedAt,
     this.registrationsCount = 0,
   });
 
@@ -28,6 +30,7 @@ class EventModel {
       location: json['location'] ?? '',
       capacity: json['capacity'] ?? 0,
       createdAt: DateTime.parse(json['createdAt'] ?? DateTime.now().toIso8601String()),
+      updatedAt: DateTime.parse(json['updatedAt'] ?? DateTime.now().toIso8601String()),
       registrationsCount: json['registrationsCount'] ?? 0,
     );
   }
@@ -41,6 +44,7 @@ class EventModel {
       'location': location,
       'capacity': capacity,
       'createdAt': createdAt.toIso8601String(),
+      'updatedAt': updatedAt.toIso8601String(),
       'registrationsCount': registrationsCount,
     };
   }

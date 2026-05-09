@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../constants/constants.dart';
-import '../controller/event_controller.dart';
-import '../models/event_model.dart';
-import '../utils/date_handler.dart';
 import '../widgets/custom_widgets.dart';
 import '../widgets/my_text_input_field.dart';
+import '../controller/event_controller.dart';
+import '../utils/date_handler.dart';
 import 'event_detail_screen.dart';
 
 class EventListScreen extends StatefulWidget {
@@ -15,25 +15,23 @@ class EventListScreen extends StatefulWidget {
 }
 
 class _EventListScreenState extends State<EventListScreen> {
-  final EventController _eventController = EventController();
   final TextEditingController _searchController = TextEditingController();
-  List<EventModel> _events = [];
-  bool _isLoading = true;
+  final ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _loadEvents();
-  }
-
-  Future<void> _loadEvents() async {
-    setState(() {
-      _isLoading = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<EventController>().fetchEvents(isRefresh: true);
     });
-    final events = await _eventController.getEvents(search: _searchController.text);
-    setState(() {
-      _events = events;
-      _isLoading = false;
+    
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+        final controller = context.read<EventController>();
+        if (controller.events.length < controller.totalCount && !controller.isLoading) {
+          controller.fetchEvents(search: _searchController.text);
+        }
+      }
     });
   }
 
@@ -51,49 +49,65 @@ class _EventListScreenState extends State<EventListScreen> {
               controller: _searchController,
               hintText: "Rechercher un événement...",
               onChanged: (value) {
-                _loadEvents();
+                context.read<EventController>().fetchEvents(search: value, isRefresh: true);
               },
             ),
           ),
           Expanded(
-            child: _isLoading
-                ? loader()
-                : simpleRefreshIndicator(
-                    onRefresh: _loadEvents,
-                    child: _events.isEmpty
-                        ? Center(child: customText("Aucun événement trouvé", fontSize: 16, color: secondaryColor))
-                        : ListView.builder(
-                            itemCount: _events.length,
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            itemBuilder: (context, index) {
-                              final event = _events[index];
-                              return _buildEventCard(event);
-                            },
-                          ),
+            child: Consumer<EventController>(
+              builder: (context, controller, child) {
+                if (controller.isLoading && controller.events.isEmpty) {
+                  return loader();
+                }
+                
+                if (controller.error.isNotEmpty && controller.events.isEmpty) {
+                  return Center(child: customText(controller.error, fontSize: 16, color: redColor));
+                }
+
+                if (controller.events.isEmpty) {
+                  return Center(child: customText("Aucun événement trouvé", fontSize: 16, color: secondaryColor));
+                }
+
+                return simpleRefreshIndicator(
+                  onRefresh: () => controller.fetchEvents(search: _searchController.text, isRefresh: true),
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    itemCount: controller.events.length + (controller.isLoading ? 1 : 0),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    itemBuilder: (context, index) {
+                      if (index == controller.events.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: loader(),
+                        );
+                      }
+                      final event = controller.events[index];
+                      return _buildEventCard(context, event);
+                    },
                   ),
+                );
+              },
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildEventCard(EventModel event) {
+  Widget _buildEventCard(BuildContext context, dynamic event) {
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       color: secondColor,
       child: InkWell(
-        onTap: () async {
-          final result = await Navigator.push(
+        onTap: () {
+          Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => EventDetailScreen(event: event),
             ),
           );
-          if (result == true) {
-            _loadEvents();
-          }
         },
         child: Padding(
           padding: const EdgeInsets.all(16.0),
@@ -126,7 +140,7 @@ class _EventListScreenState extends State<EventListScreen> {
               const SizedBox(height: 8),
               Row(
                 children: [
-                  Icon(Icons.calendar_today, size: 16, color: primaryColor),
+                  const Icon(Icons.calendar_today, size: 16, color: primaryColor),
                   const SizedBox(width: 8),
                   customText(DateHandler().finalDate(event.date), fontSize: 14, color: secondaryColor),
                 ],
@@ -134,7 +148,7 @@ class _EventListScreenState extends State<EventListScreen> {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  Icon(Icons.location_on, size: 16, color: primaryColor),
+                  const Icon(Icons.location_on, size: 16, color: primaryColor),
                   const SizedBox(width: 8),
                   customText(event.location, fontSize: 14, color: secondaryColor),
                 ],
@@ -144,12 +158,12 @@ class _EventListScreenState extends State<EventListScreen> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   customText(
-                    "${event.remainingPlaces} places restantes",
+                    "${event.remainingPlaces} places restantes sur ${event.capacity}",
                     fontSize: 14,
                     color: event.isFull ? redColor : greenColor,
                     fontWeight: FontWeight.w500,
                   ),
-                  Icon(Icons.arrow_forward_ios, size: 16, color: secondaryColor),
+                  const Icon(Icons.arrow_forward_ios, size: 16, color: secondaryColor),
                 ],
               ),
             ],

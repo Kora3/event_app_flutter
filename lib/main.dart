@@ -1,10 +1,12 @@
-import 'package:event_app_flutter/utils/get_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
-
+import 'package:provider/provider.dart';
 import 'constants/constants.dart';
-import 'screens/event_list_screen.dart';
+import 'utils/get_storage.dart';
+import 'screens/splash_screen.dart';
+import 'controller/event_controller.dart';
+import 'controller/registration_controller.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,7 +17,16 @@ void main() async {
   ]);
 
   await GetStorage.init(storageBoxKey);
-  runApp(const MyApp());
+  
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => EventController()),
+        ChangeNotifierProvider(create: (_) => RegistrationController()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -30,13 +41,13 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ).copyWith(
         scaffoldBackgroundColor: backgroundColor,
-        appBarTheme: AppBarTheme(
+        appBarTheme: const AppBarTheme(
           elevation: 0,
           foregroundColor: whiteColor,
           backgroundColor: backgroundColor,
         ),
       ),
-      home: const EventListScreen(),
+      home: const SplashScreen(),
     );
   }
 }
