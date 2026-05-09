@@ -1,3 +1,4 @@
+import 'package:event_app_flutter/utils/date_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/constants.dart';
@@ -105,7 +106,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
               ),
               const SizedBox(height: 16),
               ListTile(
-                title: customText(_selectedDate == null ? "Sélectionner une date" : "Date: \${_selectedDate!.toLocal().toString().split(' ')[0]}", 
+                title: customText(_selectedDate == null ? "Sélectionner une date" : DateHandler().finalDate(_selectedDate!),
                   fontSize: 16, color: whiteColor, textAlign: TextAlign.start),
                 trailing: const Icon(Icons.calendar_today, color: primaryColor),
                 tileColor: secondColor,

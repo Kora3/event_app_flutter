@@ -1,33 +1,36 @@
 # 📱 Event App - Fullstack Integration (Flutter & FastAPI)
 
-Une application mobile de gestion d'événements permettant de consulter, rechercher et s'inscrire à des événements en temps réel.
+Une application mobile complète de gestion d'événements permettant de gérer le cycle de vie complet des événements et des inscriptions en temps réel.
 
 ---
 
 ## 🚀 Choix de la Stack Technique
 
 ### Mobile (Frontend)
-- **Flutter**: Choisi pour sa capacité à produire une application native performante sur iOS et Android avec un seul code source.
-- **Provider**: Gestion d'état simple et efficace pour découpler la logique métier de l'interface utilisateur.
-- **GetStorage**: Utilisé pour la persistence locale ultra-rapide du token JWT et des préférences utilisateur.
-- **Google Fonts (Roboto)**: Pour une interface moderne et lisible.
+- **Flutter**: Choisi pour sa performance native sur iOS/Android et sa rapidité de développement (Hot Reload).
+- **Provider**: Utilisé pour une gestion d'état réactive et légère, facilitant la synchronisation des données entre les écrans.
+- **GetStorage**: Utilisé pour la persistence locale du token JWT et des données utilisateur.
+- **Architecture**: Organisation par couches (`controller`, `models`, `screens`, `widgets`) pour une maintenance simplifiée.
 
 ### Backend (API)
-- **FastAPI (Python)**: Choisi pour sa rapidité de développement, sa performance (Asynchrone) et sa génération automatique de documentation (Swagger).
-- **PostgreSQL**: Base de données relationnelle robuste pour garantir l'intégrité des relations entre événements et inscriptions.
-- **Docker**: Pour une reproductibilité parfaite de l'environnement de développement et de la base de données.
+- **FastAPI (Python)**: Framework moderne et ultra-rapide. Choisi pour son support asynchrone natif et sa validation de données via Pydantic.
+- **SQLAlchemy (ORM)**: Pour une interaction fluide avec la base de données PostgreSQL, incluant la gestion des relations et des transactions.
+- **PostgreSQL**: Système de gestion de base de données relationnelle choisi pour sa fiabilité et sa gestion avancée des types de données.
+- **Docker**: Conteneurisation complète pour garantir que le backend fonctionne de la même manière sur toutes les machines.
 
 ---
 
-## 🛠 Prérequis
+## 📂 Structure du Projet Flutter
 
-- [Flutter SDK](https://docs.flutter.dev/get-started/install) (^3.10.0)
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (recommandé pour le backend)
-- Python 3.9+ (si exécution locale sans Docker)
+- `lib/controller/`: Logique métier, appels API et gestion d'état (Provider).
+- `lib/models/`: Modèles de données (Event, Registration) avec parsing JSON.
+- `lib/screens/`: Interfaces utilisateur (Splash, List, Detail, Formulaires).
+- `lib/widgets/`: Composants UI réutilisables (Inputs, Custom Text, Loaders).
+- `lib/utils/`: Utilitaires (Date formatters, Local storage).
 
 ---
 
-## 📥 Installation
+## 📥 Installation & Dépendances
 
 1. **Cloner le projet**
    ```bash
@@ -35,7 +38,7 @@ Une application mobile de gestion d'événements permettant de consulter, recher
    cd event_app_flutter
    ```
 
-2. **Installer les dépendances Flutter**
+2. **Installer les packages Flutter**
    ```bash
    flutter pub get
    ```
@@ -44,68 +47,53 @@ Une application mobile de gestion d'événements permettant de consulter, recher
 
 ## 🌐 Lancement du Backend
 
-### Option A : Via Docker (Recommandé)
-Le backend est configuré pour se lancer en une seule commande incluant l'API et la base de données PostgreSQL.
+### Via Docker (Méthode Recommandée)
+Le projet inclut un fichier `docker-compose.yml` qui configure l'API FastAPI et la base de données PostgreSQL.
 ```bash
 docker compose up --build
 ```
-*Le backend sera accessible sur `http://localhost:1000`.*
+*Le serveur sera disponible sur `http://localhost:1000`.*
 
-### Option B : Lancement manuel (Python)
-1. Installer les dépendances : `pip install -r requirements.txt`
-2. Configurer les variables d'environnement (DB_URL, etc.)
-3. Lancer : `uvicorn main:app --reload --port 1000`
-
----
-
-## 📖 Documentation API (Swagger)
-
-L'un des avantages de FastAPI est la documentation interactive intégrée. Au lieu d'utiliser une collection Postman manuelle, utilisez :
-
-- **Swagger UI** : [http://localhost:1000/docs](http://localhost:1000/docs)
-- **Redoc** : [http://localhost:1000/redoc](http://localhost:1000/redoc)
-
-Ces interfaces permettent de tester chaque endpoint (POST, GET, DELETE) directement depuis votre navigateur avec une interface visuelle claire.
+### Documentation Interactive (Swagger)
+FastAPI génère automatiquement une interface de test pour l'API. C'est l'alternative idéale à Postman :
+- **Lien** : [http://localhost:1000/docs](http://localhost:1000/docs)
+- Vous pouvez y tester la création d'événements, les inscriptions et voir les schémas de données attendus.
 
 ---
 
-## 📲 Lancement de l'application Flutter
+## 📲 Lancement de l'Application Mobile
 
-Avant de lancer, vérifiez l'adresse IP dans `lib/constants/server.dart` :
-- **Android Emulator** : Utilise `10.0.2.2` (déjà configuré par défaut).
-- **iOS Simulator** : Utilise `localhost`.
-- **Device Physique** : Remplacez par votre IP locale (ex: `192.168.1.XX`).
+Vérifiez la configuration de l'URL dans `lib/constants/server.dart` :
+- **Android Emulator** : `10.0.2.2` (déjà configuré).
+- **iOS Simulator** : `localhost`.
 
-**Exécuter l'application :**
+**Lancement :**
 ```bash
 flutter run
 ```
 
 ---
 
-## 🧪 Scénarios de Test
+## 🧪 Scénarios de Test Complets
 
-### 1. Liste des événements
-- Ouvrez l'application.
-- Les événements sont chargés via `GET /events`.
-- Testez la barre de recherche pour filtrer les titres.
+### 1. Gestion des Événements (CRUD)
+- **Création** : Cliquez sur l'icône `+` dans la liste pour ajouter un événement.
+- **Modification** : Dans les détails d'un événement, utilisez l'icône `Modifier`.
+- **Suppression** : Utilisez l'icône `Poubelle` dans les détails (nécessite le token JWT stocké après une inscription).
 
-### 2. Inscription (Succès)
-- Choisissez un événement avec des places disponibles.
-- Remplissez le formulaire (Prénom, Nom, Email).
-- Validez : vous recevrez un token JWT affiché sur l'écran de succès.
+### 2. Inscriptions & Participants
+- **S'inscrire** : Remplissez le formulaire d'un événement. Un token JWT vous sera attribué et stocké localement.
+- **Liste des Participants** : Cliquez sur l'icône "Groupe" pour voir qui est inscrit.
+- **Annulation** : Dans la liste des participants, cliquez sur l'icône `X` pour annuler une inscription.
 
-### 3. Gestion des erreurs (Règles métier)
-- **Email en double** : Essayez de vous inscrire deux fois avec le même email au même événement. L'app affichera : *"This email is already registered..."* (Erreur 409).
-- **Événement complet** : Si la capacité est atteinte, le bouton d'inscription est désactivé et un message s'affiche. Si vous forcez l'appel via API, vous recevrez *"Event is full"* (Erreur 422).
-- **Validation** : Entrez un email invalide pour voir la validation client-side et server-side (Erreur 400).
-
-### 4. Mode Admin
-- Cliquez sur l'icône "Participants" dans les détails d'un événement pour voir la liste en temps réel via `GET /events/{id}/registrations`.
+### 3. Règles Métier (Validation Backend)
+- **Événement Complet** : Si `registrationsCount >= capacity`, l'inscription est bloquée (Erreur 422).
+- **Email Unique** : Impossible de s'inscrire deux fois avec le même email au même événement (Erreur 409).
+- **Recherche** : Utilisez la barre de recherche pour filtrer les événements par titre en temps réel.
 
 ---
 
-## 🔐 Sécurité
-L'application utilise des headers personnalisés pour chaque requête :
-- `X-Application-Id`: Identifiant de l'application mobile.
-- `X-Auth-Token`: Token JWT stocké via `GetStorage` après une inscription réussie.
+## 🔐 Sécurité & Headers
+Chaque requête envoyée par l'application inclut :
+- `X-Application-Id`: `appIdKey` (vérifié par le middleware backend).
+- `X-Auth-Token`: Le token JWT reçu lors de l'inscription, nécessaire pour les actions sensibles comme la suppression.

@@ -6,6 +6,7 @@ import '../widgets/my_text_input_field.dart';
 import '../controller/event_controller.dart';
 import '../utils/date_handler.dart';
 import 'event_detail_screen.dart';
+import 'create_event_screen.dart';
 
 class EventListScreen extends StatefulWidget {
   const EventListScreen({super.key});
@@ -40,6 +41,20 @@ class _EventListScreenState extends State<EventListScreen> {
     return Scaffold(
       appBar: AppBar(
         title: customText("Événements", fontSize: 20, color: whiteColor, fontWeight: FontWeight.bold),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add),
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const CreateEventScreen()),
+              );
+              if (result == true && mounted) {
+                context.read<EventController>().fetchEvents(isRefresh: true);
+              }
+            },
+          )
+        ],
       ),
       body: Column(
         children: [
@@ -101,13 +116,16 @@ class _EventListScreenState extends State<EventListScreen> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       color: secondColor,
       child: InkWell(
-        onTap: () {
-          Navigator.push(
+        onTap: () async {
+          final result = await Navigator.push(
             context,
             MaterialPageRoute(
               builder: (context) => EventDetailScreen(event: event),
             ),
           );
+          if (result == true && context.mounted) {
+            context.read<EventController>().fetchEvents(isRefresh: true);
+          }
         },
         child: Padding(
           padding: const EdgeInsets.all(16.0),

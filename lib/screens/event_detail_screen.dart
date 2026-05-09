@@ -1,3 +1,4 @@
+import 'package:event_app_flutter/utils/get_storage.dart';
 import 'package:flutter/material.dart';
 import '../constants/constants.dart';
 import '../widgets/custom_widgets.dart';
@@ -5,6 +6,9 @@ import '../utils/date_handler.dart';
 import '../models/event_model.dart';
 import 'registration_screen.dart';
 import 'participants_screen.dart';
+import 'create_event_screen.dart';
+import '../controller/event_controller.dart';
+import 'package:provider/provider.dart';
 
 class EventDetailScreen extends StatelessWidget {
   final EventModel event;
@@ -16,6 +20,50 @@ class EventDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: customText("Détail de l'événement", fontSize: 18, color: whiteColor, fontWeight: FontWeight.bold),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.edit),
+            onPressed: () async {
+              final result = await Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CreateEventScreen(eventToEdit: event),
+                ),
+              );
+              if (result == true) {
+                Navigator.pop(context, true);
+              }
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.delete, color: redColor),
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: const Text("Supprimer"),
+                  content: const Text("Voulez-vous vraiment supprimer cet événement ?"),
+                  actions: [
+                    TextButton(onPressed: () => Navigator.pop(context), child: const Text("Non")),
+                    TextButton(
+                      onPressed: () async {
+                        if (DataStorage().getToken().isEmpty) {
+                          Navigator.pop(context);
+                          showSnackBarMessage(context, "Vous devez être connecté pour supprimer un événement.");
+                        } else {
+                          final success = await context.read<EventController>().deleteEvent(event.id);
+                          if (success && context.mounted) {
+                            Navigator.pop(context);
+                            Navigator.pop(context, true);
+                          }
+                        }
+                      },
+                      child: const Text("Oui", style: TextStyle(color: redColor)),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.people_outline),
             onPressed: () {

@@ -12,7 +12,3 @@ const Color greenColor = Colors.green;
 
 const Color transparentColor = Colors.transparent;
 const Color backgroundColor = Color.fromRGBO(18, 18, 18, 1);
-
-const String fieldError = "Champ invalide";
-const String errorTryLater = "Une erreur est survénue, veuillez réessayer plus tard.";
-const int textMaxLength = 300;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../constants/constants.dart';
 import '../widgets/custom_widgets.dart';
-import '../utils/date_handler.dart';
 import '../controller/registration_controller.dart';
 import '../models/registration_model.dart';
 
@@ -74,7 +73,16 @@ class _ParticipantsScreenState extends State<ParticipantsScreen> {
                                 ),
                                 title: customText("${p.firstName} ${p.lastName}", fontSize: 16, color: whiteColor, textAlign: TextAlign.start),
                                 subtitle: customText(p.email, fontSize: 14, color: secondaryColor, textAlign: TextAlign.start),
-                                trailing: customText(DateHandler().messageDate(p.registeredAt), fontSize: 12, color: secondaryColor),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.cancel, color: redColor),
+                                  onPressed: () async {
+                                    final success = await context.read<RegistrationController>().cancelRegistration(p.id);
+                                    if (success) {
+                                      _loadParticipants();
+                                      showSnackBarMessage(context, "Inscription annulée");
+                                    }
+                                  },
+                                ),
                               );
                             },
                           ),

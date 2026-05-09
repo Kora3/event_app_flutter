@@ -47,6 +47,30 @@ class ApiService {
     }
   }
 
+  static Future<http.Response> put(String endpoint, dynamic body) async {
+    final url = Uri.parse("${ServerKey.baseUrl}$endpoint");
+    try {
+      final response = await http.put(
+        url,
+        headers: _headers,
+        body: convert.jsonEncode(body),
+      );
+      return response;
+    } catch (e) {
+      throw Exception("Connection error: $e");
+    }
+  }
+
+  static Future<http.Response> delete(String endpoint) async {
+    final url = Uri.parse("${ServerKey.baseUrl}$endpoint");
+    try {
+      final response = await http.delete(url, headers: _headers);
+      return response;
+    } catch (e) {
+      throw Exception("Connection error: $e");
+    }
+  }
+
   static dynamic handleResponse(http.Response response) {
     switch (response.statusCode) {
       case 200:

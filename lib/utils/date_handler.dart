@@ -23,7 +23,7 @@ class DateHandler {
 
   String finalDate(DateTime dateTime) {
     initializeDateFormatting(locale);
-    return DateFormat('d MMM yyyy HH:mm', locale).format(dateTime);
+    return DateFormat('d MMM yyyy', locale).format(dateTime);
   }
 }
 

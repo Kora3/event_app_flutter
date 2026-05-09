@@ -50,4 +50,21 @@ class RegistrationController with ChangeNotifier {
       throw Exception(e.toString().replaceAll('Exception: ', ''));
     }
   }
+
+  Future<bool> cancelRegistration(String registrationId) async {
+    _isSubmitting = true;
+    _error = '';
+    notifyListeners();
+    try {
+      final response = await ApiService.delete('/registrations/$registrationId');
+      ApiService.handleResponse(response);
+      return true;
+    } catch (e) {
+      _error = e.toString().replaceAll('Exception: ', '');
+      return false;
+    } finally {
+      _isSubmitting = false;
+      notifyListeners();
+    }
+  }
 }

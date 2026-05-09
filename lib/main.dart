@@ -1,10 +1,10 @@
+import 'package:event_app_flutter/screens/event_list_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:provider/provider.dart';
 import 'constants/constants.dart';
 import 'utils/get_storage.dart';
-import 'screens/splash_screen.dart';
 import 'controller/event_controller.dart';
 import 'controller/registration_controller.dart';
 
@@ -47,7 +47,7 @@ class MyApp extends StatelessWidget {
           backgroundColor: backgroundColor,
         ),
       ),
-      home: const SplashScreen(),
+      home: const EventListScreen(),
     );
   }
 }
