@@ -7,12 +7,7 @@ import '../utils/get_storage.dart';
 import '../widgets/custom_widgets.dart';
 
 class AuthController {
-  static Map<String, String> headers = {
-    'Content-Type': 'application/json',
-    'X-Application-Id': ServerKey.applicationId,
-  };
-
-  Map<String, String> authHeaders = {
+  static Map<String, String> get headers => {
     'Content-Type': 'application/json',
     'X-Application-Id': ServerKey.applicationId,
     'X-Auth-Token': DataStorage().jwt(),
